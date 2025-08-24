@@ -1,0 +1,31 @@
+name: dart
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Run tests for all psets
+        shell: bash
+        run: |
+          set -e
+          for d in psets/*; do
+            if [ -f "$d/pubspec.yaml" ]; then
+              echo "::group::Testing $d"
+              (cd "$d" && dart pub get && dart test)
+              echo "::endgroup::"
+            fi
+          done
